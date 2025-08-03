@@ -1,0 +1,113 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <title>Plancktick Halver</title>
+  <style>
+    body { font-family: sans-serif; padding: 20px; background: #f8f9fa; }
+    h1 { font-size: 1.8em; }
+    input, button { padding: 10px; font-size: 1em; margin: 5px 5px; }
+    #log { margin-top: 20px; max-height: 400px; overflow-y: scroll; background: #fff; padding: 10px; border: 1px solid #ccc; }
+    .entry { margin-bottom: 10px; }
+    .name { font-weight: bold; color: #007bff; }
+    .domain { font-style: italic; }
+  </style>
+</head>
+<body>
+  <h1>🔽 Plancktick Halver</h1>
+
+  <label>Start from Plancktick∞</label>
+  <input type="number" id="startValue" value="317" min="0" />
+
+  <label>Number of Halvings</label>
+  <input type="number" id="halvingCount" value="1" min="1" />
+
+  <br>
+  <button onclick="startHalving()">➗ Perform Halving(s)</button>
+  <button onclick="startAutoHalving()">⏱️ Start Auto-Halving</button>
+  <button onclick="stopAutoHalving()">🛑 Stop Auto-Halving</button>
+  <button onclick="downloadCSV()">📥 Download CSV</button>
+
+  <div id="log"></div>
+
+  <script>
+    let currentIndex = 317;
+    const log = [];
+    let autoHalvingInterval = null;
+
+    const prefixes = [
+      "Na–Na–Na–Na–Na–", "Na–Na–Na–Na–", "Na–Na–Na–", "Na–Na–", "Na–"
+    ];
+
+    const terms = [
+      "Nirākāra", "Anupalabdhi", "Niḥspanda", "Anirvāchya", "Anuttara",
+      "Niḥsaṃketa", "Anābhāsa", "Niḥsvabhāva", "Nirālamba", "Anavacchinna",
+      "Anākāṅkṣā", "Niṣprapañca", "Anirūpya", "Avikalpa", "Nirvikalpa",
+      "Nirnimitta", "Niḥsambandha", "Anabhilāpya", "Niḥsaṅkalpa", "Ananta",
+      "Nirvibhāga", "Niḥprapañca", "Atyantābhāva", "Nirvāṇa", "Asaṃjñā",
+      "Niḥsthala", "Apratiṣṭhā", "Niḥkāraṇa", "Nirvṛtti", "Nivṛtti"
+    ];
+
+    function getRandomDomain() {
+      const prefix = prefixes[Math.floor(Math.random() * prefixes.length)];
+      const count = Math.floor(Math.random() * 3) + 4;
+      const selectedTerms = [...terms].sort(() => 0.5 - Math.random()).slice(0, count);
+      return prefix + selectedTerms.join("–") + "–Antaḥ";
+    }
+
+    function startHalving() {
+      const startVal = parseInt(document.getElementById("startValue").value, 10);
+      const count = parseInt(document.getElementById("halvingCount").value, 10);
+      currentIndex = startVal;
+
+      for (let i = 0; i < count; i++) {
+        currentIndex++;
+        const name = `Plancktick∞${currentIndex}`;
+        const domain = getRandomDomain();
+        const timestamp = new Date().toISOString();
+        log.push([name, domain, timestamp]);
+        displayEntry(name, domain, timestamp);
+      }
+
+      // Update input value so further halvings continue from last
+      document.getElementById("startValue").value = currentIndex;
+    }
+
+    function displayEntry(name, domain, timestamp) {
+      const logDiv = document.getElementById("log");
+      const entry = document.createElement("div");
+      entry.className = "entry";
+      entry.innerHTML = `<span class="name">${name}</span><br><span class="domain">${domain}</span><br><small>${timestamp}</small>`;
+      logDiv.appendChild(entry);
+      logDiv.scrollTop = logDiv.scrollHeight;
+    }
+
+    function downloadCSV() {
+      const header = ["Plancktick Name", "Domain", "Timestamp"];
+      const rows = [header, ...log];
+      const csvContent = rows.map(e => e.map(f => `"${f}"`).join(",")).join("\n");
+      const blob = new Blob([csvContent], { type: "text/csv" });
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement("a");
+      a.href = url;
+      a.download = "plancktick_log.csv";
+      a.click();
+      URL.revokeObjectURL(url);
+    }
+
+    function startAutoHalving() {
+      const count = parseInt(document.getElementById("halvingCount").value, 10);
+      if (!autoHalvingInterval) {
+        autoHalvingInterval = setInterval(() => {
+          startHalving();
+        }, 1000);
+      }
+    }
+
+    function stopAutoHalving() {
+      clearInterval(autoHalvingInterval);
+      autoHalvingInterval = null;
+    }
+  </script>
+</body>
+</html>
